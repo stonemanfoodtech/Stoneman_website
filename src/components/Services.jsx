@@ -33,8 +33,8 @@ export default function Services() {
   return (
     <section id="services" className="relative py-24 md:py-32">
       <div className="container-x">
-        <SectionHeading eyebrow="What we provide" title={<>Beverage manufacturing services in <span className="text-gradient">Odisha</span></>}
-          text="End-to-end juice and beverage production for brands, distributors and businesses – from the first recipe trial to packed cartons ready for dispatch." />
+        <SectionHeading eyebrow="What we provide" title={<>Complete food & beverage solutions in <span className="text-gradient">Odisha</span></>}
+          text="White labeling, contract manufacturing, R&D, machinery and consultation for any kind of food & beverage – whether you are launching a brand or setting up your own unit." />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICES.map((s, i) => (
             <Reveal key={s.title} delay={(i % 3) * 0.1}>

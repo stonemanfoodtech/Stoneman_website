@@ -3,8 +3,9 @@ import { Reveal } from './ui'
 
 const BASE = import.meta.env.BASE_URL
 const points = [
-  'Registered beverage & food company based in Bhubaneswar, Odisha',
-  'Stainless-steel processing line with an in-house R&D and pilot lab',
+  'Registered food & beverage company based in Bhubaneswar, Odisha',
+  'White labeling & contract manufacturing with an in-house R&D and pilot lab',
+  'Food processing machinery, equipment and project consultation',
   'Partners with Odisha fruit growers to add value to local produce',
   'Serves brands, distributors, HoReCa and institutions across Eastern India',
 ]
@@ -24,13 +25,13 @@ export default function About() {
               <p className="font-display text-3xl font-extrabold text-forest">2024</p>
               <p className="text-xs font-medium text-ink-500">Incorporated in Khordha</p>
             </div>
-            <div className="glass-strong absolute -right-2 top-52 z-10 rounded-2xl p-4 animate-float [animation-delay:-3s] sm:right-4">
-              <p className="font-display text-3xl font-extrabold text-teal">B2B</p>
-              <p className="text-xs font-medium text-ink-500">Contract & private label</p>
+            <div className="glass-strong absolute -right-2 top-0 z-10 rounded-2xl p-4 animate-float [animation-delay:-3s] sm:right-4">
+              <p className="font-display text-3xl font-extrabold text-teal">5-in-1</p>
+              <p className="text-xs font-medium text-ink-500">Food & beverage services</p>
             </div>
             <div className="glass mt-8 rounded-3xl p-6 sm:p-7">
               <p className="text-xs font-bold uppercase tracking-widest text-teal">Our mission</p>
-              <p className="mt-2 font-display text-lg font-bold leading-snug text-forest-800 sm:text-xl">Build a tech-driven beverage company from Odisha that brings real fruit, hygiene and modern manufacturing to every bottle.</p>
+              <p className="mt-2 font-display text-lg font-bold leading-snug text-forest-800 sm:text-xl">Build a tech-driven food & beverage company from Odisha that helps every entrepreneur create, manufacture and scale great products.</p>
             </div>
           </div>
         </Reveal>
@@ -40,7 +41,7 @@ export default function About() {
             <span className="eyebrow"><span className="h-1.5 w-1.5 rounded-full bg-leaf" /> About Stoneman</span>
             <h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">A modern food & beverage manufacturer, rooted in Odisha</h2>
             <p className="mt-6 text-base leading-relaxed text-ink-600 sm:text-lg">
-              Stoneman Food & Beverages Pvt. Ltd. is a Bhubaneswar-based manufacturing company producing fruit juices and non-carbonated beverages. We combine an in-house R&D lab with hygienic processing and bottling, so brands and businesses can go from recipe to retail shelf with a single, reliable partner in Odisha.
+              Stoneman Food & Beverages Pvt. Ltd. is a Bhubaneswar-based food & beverage company. We help brands and entrepreneurs with white labeling, contract manufacturing, R&D support, food processing machinery and consultation – so you can go from idea to retail shelf, or set up your own unit, with a single reliable partner in Odisha.
             </p>
           </Reveal>
           <ul className="mt-8 space-y-3">

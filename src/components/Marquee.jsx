@@ -1,4 +1,4 @@
-const items = ['Fruit Juice Manufacturing', 'Contract Manufacturing', 'Private Label Beverages', 'Recipe Formulation', 'Fruit Processing', 'Bottling & Packaging', 'Quality Testing', 'Made in Odisha']
+const items = ['White Labeling', 'Contract Manufacturing', 'R&D Support', 'Machinery & Equipment', 'Consultation', 'Food & Beverages', 'Packaging & Quality', 'Made in Odisha', 'Serving All India']
 
 export default function Marquee() {
   return (

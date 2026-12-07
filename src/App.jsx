@@ -3,7 +3,9 @@ import Hero from './components/Hero'
 import Marquee from './components/Marquee'
 import About from './components/About'
 import Services from './components/Services'
+import Machinery from './components/Machinery'
 import Unit from './components/Unit'
+import PanIndia from './components/PanIndia'
 import Quality from './components/Quality'
 import Industries from './components/Industries'
 import Faq from './components/Faq'
@@ -21,7 +23,9 @@ export default function App() {
         <Marquee />
         <About />
         <Services />
+        <Machinery />
         <Unit />
+        <PanIndia />
         <Quality />
         <Industries />
         <Faq />

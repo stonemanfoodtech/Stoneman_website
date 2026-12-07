@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, MapPin, FlaskConical, Factory, Tag, Leaf } from 'lucide-react'
+import { ArrowRight, MapPin, FlaskConical, Factory, Tag, Leaf, Cog } from 'lucide-react'
 import { FlipButton } from './ui'
 
 const Scene3D = lazy(() => import('./Scene3D'))
@@ -10,12 +10,13 @@ function canRender3D() {
 }
 
 const badges = [
-  { icon: Factory, label: 'Manufacturing Unit', sub: 'Bhubaneswar', cls: 'left-0 top-[16%]' },
-  { icon: FlaskConical, label: 'In-house R&D Lab', sub: 'Recipe to pilot', cls: 'right-0 top-[6%]' },
-  { icon: Tag, label: 'Private Label', sub: 'Your brand, our unit', cls: 'right-2 bottom-[12%]' },
+  { icon: Factory, label: 'Contract Manufacturing', sub: 'Bhubaneswar unit', cls: 'left-0 top-[16%]' },
+  { icon: FlaskConical, label: 'R&D Support', sub: 'Recipe to pilot', cls: 'right-0 top-[6%]' },
+  { icon: Tag, label: 'White Labeling', sub: 'Your brand, our unit', cls: 'right-2 bottom-[12%]' },
+  { icon: Cog, label: 'Machinery & Consultation', sub: 'Any food & beverage', cls: 'left-[2%] bottom-[22%]' },
 ]
 
-const stats = [['R&D', 'to Retail'], ['100%', 'Odisha-made'], ['B2B', '& Private Label']]
+const stats = [['5-in-1', 'F&B services'], ['Odisha', 'Based unit'], ['India', 'Wide supply']]
 
 export default function Hero() {
   const [show3D, setShow3D] = useState(false)
@@ -26,17 +27,17 @@ export default function Hero() {
       <div className="container-x grid items-center gap-10 lg:grid-cols-2">
         <div className="relative z-10 text-center lg:text-left">
           <motion.span initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="eyebrow !normal-case !tracking-normal !text-sm">
-            <MapPin size={14} /> Bhubaneswar, Odisha · Beverage Manufacturing Unit
+            <MapPin size={14} /> Made in Odisha · Serving all of India
           </motion.span>
 
           <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1 }}
             className="mt-6 text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl xl:text-[4.4rem]">
-            Odisha’s <span className="text-gradient">Beverage</span> & Juice Manufacturing Partner
+            India’s <span className="text-gradient">Food & Beverage</span> Manufacturing Unit in Odisha
           </motion.h1>
 
           <motion.p initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25 }}
             className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink-600 sm:text-lg lg:mx-0">
-            Stoneman Food & Beverages Pvt. Ltd. manufactures fruit juices and non-carbonated beverages in Bhubaneswar – with recipe development, contract & private label production, bottling and quality testing under one roof.
+            Stoneman Food & Beverages Pvt. Ltd. offers white labeling, contract manufacturing, R&D support, machinery & equipment and consultation for any kind of food & beverage business – from our unit in Bhubaneswar, Odisha to clients across India.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }}
@@ -82,7 +83,7 @@ export default function Hero() {
             </motion.div>
           ))}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}
-            className="glass-strong absolute bottom-[6%] left-[6%] hidden items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-forest sm:flex">
+            className="glass-strong absolute bottom-[4%] left-1/2 hidden -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-forest sm:flex">
             <Leaf size={14} className="text-leaf" /> Real fruit · Hygienic process
           </motion.div>
         </motion.div>

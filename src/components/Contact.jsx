@@ -58,8 +58,8 @@ export default function Contact() {
   return (
     <section id="contact" className="relative py-24 md:py-32">
       <div className="container-x">
-        <SectionHeading eyebrow="Contact us" title={<>Let’s make your next <span className="text-gradient">beverage</span> together</>}
-          text="Share your requirement for manufacturing, private label, distribution or bulk supply. Our team will get back to you within one working day." />
+        <SectionHeading eyebrow="Contact us" title={<>Let’s build your next <span className="text-gradient">food & beverage</span> project</>}
+          text="Share your requirement for white labeling, contract manufacturing, R&D, machinery or consultation. Our team will get back to you within one working day." />
 
         <div className="grid gap-8 lg:grid-cols-5">
           <Reveal className="space-y-4 lg:col-span-2">

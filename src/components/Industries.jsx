@@ -8,7 +8,7 @@ export default function Industries() {
   return (
     <section className="relative py-24 md:py-28">
       <div className="container-x">
-        <SectionHeading eyebrow="Who we work with" title="Serving businesses across Odisha & Eastern India" />
+        <SectionHeading eyebrow="Who we work with" title="Serving businesses across Odisha & all of India" />
         <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
           {INDUSTRIES.map((ind, i) => (
             <Reveal key={ind.label} delay={i * 0.05}>
@@ -27,8 +27,8 @@ export default function Industries() {
             <img src={`${BASE}logo-leaf.png`} alt="" aria-hidden="true" className="absolute -bottom-10 right-4 h-56 w-56 opacity-20 animate-float sm:h-72 sm:w-72" />
             <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
-                <h2 className="text-3xl font-extrabold leading-tight !text-white sm:text-4xl">Planning to launch your own juice or beverage brand?</h2>
-                <p className="mt-4 text-lg text-white/80">Tell us your idea – we’ll help with the recipe, packaging and production in Odisha.</p>
+                <h2 className="text-3xl font-extrabold leading-tight !text-white sm:text-4xl">Launching a food or beverage brand – or setting up your own unit?</h2>
+                <p className="mt-4 text-lg text-white/80">Tell us your idea – we’ll help with the recipe, machinery, white-label production and everything in between.</p>
               </div>
               <FlipButton href="#contact" variant="lime" icon={ArrowRight} className="shrink-0">Talk to our team</FlipButton>
             </div>

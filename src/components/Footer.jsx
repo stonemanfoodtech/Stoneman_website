@@ -17,7 +17,7 @@ export default function Footer() {
               <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-lime">Food & Beverages</span>
             </span>
           </div>
-          <p className="mt-5 text-sm leading-relaxed text-white/65">Beverage & fruit juice manufacturing unit in Bhubaneswar, Odisha – contract manufacturing, private label and product development.</p>
+          <p className="mt-5 text-sm leading-relaxed text-white/65">India’s food & beverage manufacturing unit in Bhubaneswar, Odisha – white labeling, contract manufacturing, R&D support, machinery & equipment and consultation.</p>
         </div>
         <div>
           <h3 className="mb-4 text-sm font-bold uppercase tracking-widest !text-lime">Company</h3>
