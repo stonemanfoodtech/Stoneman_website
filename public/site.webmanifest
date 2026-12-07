@@ -1,0 +1,12 @@
+{
+  "name": "Stoneman Food & Beverages",
+  "short_name": "Stoneman",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5FBF8",
+  "theme_color": "#0B5A43",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/logo-round.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

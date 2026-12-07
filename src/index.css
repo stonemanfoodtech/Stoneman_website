@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  body { @apply font-body bg-mint-50 text-ink; overflow-x: hidden; }
+  h1, h2, h3, h4 { @apply font-display text-forest-800; }
+  ::selection { @apply bg-leaf text-white; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+  /* Glassmorphism surfaces */
+  .glass { @apply border border-white/70 bg-white/45 shadow-glass backdrop-blur-xl backdrop-saturate-150; }
+  .glass-strong { @apply border border-white/80 bg-white/70 shadow-glass backdrop-blur-2xl backdrop-saturate-150; }
+  .glass-dark { @apply border border-white/15 bg-forest-800/70 backdrop-blur-xl; }
+
+  .text-gradient { @apply bg-gradient-to-r from-forest via-teal to-lime bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-teal shadow-glass backdrop-blur; }
+  .input { @apply w-full rounded-xl border border-forest/10 bg-white/70 px-4 py-3 text-ink placeholder-ink-500/60 outline-none backdrop-blur transition focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/15; }
+}
+
+/* soft white light effect + subtle grid */
+.grid-bg {
+  background-image: linear-gradient(rgba(11,90,67,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(11,90,67,0.05) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
+}
+.noise::after {
+  content: ''; position: absolute; inset: 0; opacity: .035; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
