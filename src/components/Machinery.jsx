@@ -33,16 +33,16 @@ export default function Machinery() {
           {/* Consultation panel */}
           <Reveal delay={0.15} className="lg:col-span-2">
             <div className="relative h-full overflow-hidden rounded-3xl bg-gradient-to-br from-forest via-forest-600 to-teal p-7 text-white shadow-lift sm:p-8">
-              <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-lime/35 blur-3xl animate-drift" />
-              <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-aqua/25 blur-3xl animate-drift [animation-delay:-6s]" />
+              <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full glow-lime-35 animate-drift" />
+              <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full glow-aqua-25 animate-drift [animation-delay:-6s]" />
               <div className="relative">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-lime backdrop-blur">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-lime">
                   <span className="h-1.5 w-1.5 rounded-full bg-lime" /> Consultation
                 </span>
                 <h3 className="mt-5 text-2xl font-extrabold leading-snug !text-white sm:text-3xl">Start or grow your food & beverage unit with us</h3>
                 <ol className="mt-7 space-y-3">
                   {CONSULTING.map((c, i) => (
-                    <li key={c.title} className="group flex gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md transition duration-300 hover:bg-white/20">
+                    <li key={c.title} className="group flex gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 transition duration-300 hover:bg-white/20">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime font-display text-sm font-extrabold text-forest-900 transition group-hover:scale-110">{i + 1}</span>
                       <span>
                         <span className="block font-semibold">{c.title}</span>

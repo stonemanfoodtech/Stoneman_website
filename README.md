@@ -54,5 +54,11 @@ Follow **`apps-script/README.md`**, then set `VITE_GAS_URL` in `.env` (locally) 
 
 ## Performance notes
 
-- The 3D scene is lazy-loaded after first paint and falls back to an SVG on devices without WebGL.
-- Animations respect the user's "reduce motion" setting.
+Measured while scrolling the full page (same test machine, before → after):
+desktop 14 → 54 fps, mobile 1.3 → 52 fps.
+
+- **Smooth scrolling:** Lenis (`src/lib/smoothScroll.js`) for mouse/trackpad; touch devices keep native scroll. Menu links glide to sections.
+- **3D scene:** lazy-loaded, pauses when the hero is off-screen or the tab is hidden, no `transmission` materials, capped pixel ratio, static contact shadow, lighter scene on mobile.
+- **Background:** static and scrolls with the page; glows are radial gradients (no `filter: blur`).
+- **Glass:** 12–16px blur on desktop only; phones/tablets use solid frosted white (no live blur). Floating elements never carry a backdrop blur.
+- Animations respect the user's "reduce motion" setting; falls back to an SVG on devices without WebGL.

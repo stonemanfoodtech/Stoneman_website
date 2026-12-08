@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, MapPin, FlaskConical, Factory, Tag, Leaf, Cog } from 'lucide-react'
 import { FlipButton } from './ui'
@@ -20,10 +20,23 @@ const stats = [['5-in-1', 'F&B services'], ['Odisha', 'Based unit'], ['India', '
 
 export default function Hero() {
   const [show3D, setShow3D] = useState(false)
+  const [active, setActive] = useState(true)
+  const sectionRef = useRef(null)
+
   useEffect(() => { setShow3D(canRender3D()) }, [])
 
+  // Pause the 3D render loop when the hero is scrolled away or the tab is hidden
+  useEffect(() => {
+    let onScreen = true
+    const update = () => setActive(onScreen && document.visibilityState === 'visible')
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; update() }, { threshold: 0.05 })
+    if (sectionRef.current) io.observe(sectionRef.current)
+    document.addEventListener('visibilitychange', update)
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', update) }
+  }, [])
+
   return (
-    <section id="top" className="relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-16 lg:pt-28">
+    <section id="top" ref={sectionRef} className="relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-16 lg:pt-28">
       <div className="container-x grid items-center gap-10 lg:grid-cols-2">
         <div className="relative z-10 text-center lg:text-left">
           <motion.span initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="eyebrow !normal-case !tracking-normal !text-sm">
@@ -61,7 +74,7 @@ export default function Hero() {
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.2 }}
           className="relative mx-auto aspect-square w-full max-w-[580px]">
           {/* glass disc behind the 3D scene */}
-          <div className="absolute inset-[10%] rounded-full border border-white/80 bg-gradient-to-br from-white/80 via-white/30 to-leaf/20 shadow-[0_40px_120px_-30px_rgba(11,90,67,0.45),inset_0_2px_0_rgba(255,255,255,0.9)] backdrop-blur-md" />
+          <div className="absolute inset-[10%] rounded-full border border-white/80 bg-gradient-to-br from-white/80 via-white/30 to-leaf/20 shadow-[0_40px_120px_-30px_rgba(11,90,67,0.45),inset_0_2px_0_rgba(255,255,255,0.9)]" />
           <div className="absolute inset-[4%] rounded-full border border-forest/10 animate-[spin_40s_linear_infinite]">
             <span className="absolute -top-2 left-1/2 h-4 w-4 rounded-full bg-lime shadow-[0_0_20px_#A8C64A]" />
             <span className="absolute -bottom-1.5 left-1/3 h-3 w-3 rounded-full bg-teal" />
@@ -69,7 +82,7 @@ export default function Hero() {
           <div className="absolute inset-[18%] rounded-full border border-dashed border-forest/15 animate-[spin_70s_linear_infinite_reverse]" />
 
           <div className="absolute inset-0">
-            {show3D ? <Suspense fallback={<FallbackVisual />}><Scene3D /></Suspense> : <FallbackVisual />}
+            {show3D ? <Suspense fallback={<FallbackVisual />}><Scene3D active={active} /></Suspense> : <FallbackVisual />}
           </div>
 
           {badges.map((b, i) => (

@@ -6,8 +6,8 @@ const BASE = import.meta.env.BASE_URL
 export default function Footer() {
   return (
     <footer className="relative z-10 mt-10 overflow-hidden bg-forest-900 pt-16 text-white">
-      <div className="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-leaf/25 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-lime/20 blur-3xl" />
+      <div className="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full glow-leaf-25" />
+      <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full glow-lime-20" />
       <div className="container-x relative grid gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">

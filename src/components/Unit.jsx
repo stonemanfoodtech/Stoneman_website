@@ -28,10 +28,10 @@ export default function Unit() {
                 <div className={`relative h-48 overflow-hidden bg-gradient-to-br ${f.grad} sm:h-56`}>
                   <div className="absolute inset-0 grid-bg opacity-60 mix-blend-overlay" />
                   <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/30 blur-2xl transition duration-700 group-hover:scale-150" />
-                  <div className="absolute bottom-5 left-5 h-16 w-10 rounded-b-md rounded-t-xl border border-white/70 bg-white/30 backdrop-blur transition duration-500 group-hover:-translate-y-2" />
-                  <div className="absolute bottom-5 left-[4.5rem] h-24 w-14 rounded-b-md rounded-t-2xl border border-white/70 bg-white/30 backdrop-blur transition delay-75 duration-500 group-hover:-translate-y-3" />
-                  <div className="absolute bottom-5 left-[8.5rem] h-12 w-20 rounded-lg border border-white/70 bg-white/30 backdrop-blur transition delay-150 duration-500 group-hover:-translate-y-2" />
-                  <span className="absolute right-5 top-5 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-forest backdrop-blur">0{i + 1}</span>
+                  <div className="absolute bottom-5 left-5 h-16 w-10 rounded-b-md rounded-t-xl border border-white/70 bg-white/30 transition duration-500 group-hover:-translate-y-2" />
+                  <div className="absolute bottom-5 left-[4.5rem] h-24 w-14 rounded-b-md rounded-t-2xl border border-white/70 bg-white/30 transition delay-75 duration-500 group-hover:-translate-y-3" />
+                  <div className="absolute bottom-5 left-[8.5rem] h-12 w-20 rounded-lg border border-white/70 bg-white/30 transition delay-150 duration-500 group-hover:-translate-y-2" />
+                  <span className="absolute right-5 top-5 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-forest">0{i + 1}</span>
                 </div>
                 <div className="p-6">
                   <h3 className="text-xl font-bold">{f.title}</h3>

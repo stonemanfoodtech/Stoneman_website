@@ -34,7 +34,7 @@ export function SectionHeading({ eyebrow, title, text, center = true }) {
  */
 const VARIANTS = {
   primary: { base: 'bg-forest text-white shadow-lift', fill: 'bg-gradient-to-br from-lime-300 via-lime to-leaf', a: 'text-white', b: 'text-forest-900' },
-  light: { base: 'bg-white/60 text-forest border border-white/80 shadow-glass backdrop-blur-xl', fill: 'bg-gradient-to-br from-forest to-teal', a: 'text-forest', b: 'text-white' },
+  light: { base: 'bg-white/80 text-forest border border-white/80 shadow-glass', fill: 'bg-gradient-to-br from-forest to-teal', a: 'text-forest', b: 'text-white' },
   lime: { base: 'bg-lime text-forest-900 shadow-lift', fill: 'bg-forest-900', a: 'text-forest-900', b: 'text-lime-300' },
 }
 

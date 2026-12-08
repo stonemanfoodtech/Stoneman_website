@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  html { scroll-padding-top: 5.5rem; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
   body { @apply font-body bg-mint-50 text-ink; overflow-x: hidden; }
   h1, h2, h3, h4 { @apply font-display text-forest-800; }
   ::selection { @apply bg-leaf text-white; }
@@ -13,13 +16,13 @@
   .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
 
   /* Glassmorphism surfaces */
-  .glass { @apply border border-white/70 bg-white/45 shadow-glass backdrop-blur-xl backdrop-saturate-150; }
-  .glass-strong { @apply border border-white/80 bg-white/70 shadow-glass backdrop-blur-2xl backdrop-saturate-150; }
-  .glass-dark { @apply border border-white/15 bg-forest-800/70 backdrop-blur-xl; }
+  .glass { @apply border border-white/70 bg-white/55 shadow-glass backdrop-blur-md; }
+  .glass-strong { @apply border border-white/80 bg-white/75 shadow-glass backdrop-blur-lg; }
+  .glass-dark { @apply border border-white/15 bg-forest-800/80 backdrop-blur-md; }
 
-  .text-gradient { @apply bg-gradient-to-r from-forest via-teal to-lime bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient; }
-  .eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-teal shadow-glass backdrop-blur; }
-  .input { @apply w-full rounded-xl border border-forest/10 bg-white/70 px-4 py-3 text-ink placeholder-ink-500/60 outline-none backdrop-blur transition focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/15; }
+  .text-gradient { @apply bg-gradient-to-r from-forest via-teal to-leaf bg-clip-text text-transparent; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-teal shadow-glass; }
+  .input { @apply w-full rounded-xl border border-forest/10 bg-white/80 px-4 py-3 text-ink placeholder-ink-500/60 outline-none transition focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/15; }
 }
 
 /* soft white light effect + subtle grid */
@@ -28,9 +31,27 @@
   background-size: 52px 52px;
   mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
 }
-.noise::after {
-  content: ''; position: absolute; inset: 0; opacity: .035; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+/* Soft glows as gradients (no blur filter = no per-frame repaint) */
+.glow-aqua-25 { background: radial-gradient(circle, rgba(118,247,227,0.35) 0%, rgba(118,247,227,0) 70%); }
+.glow-aqua-30 { background: radial-gradient(circle, rgba(118,247,227,0.42) 0%, rgba(118,247,227,0) 70%); }
+.glow-leaf-25 { background: radial-gradient(circle, rgba(76,175,125,0.35) 0%, rgba(76,175,125,0) 70%); }
+.glow-lime-20 { background: radial-gradient(circle, rgba(168,198,74,0.28) 0%, rgba(168,198,74,0) 70%); }
+.glow-lime-30 { background: radial-gradient(circle, rgba(168,198,74,0.42) 0%, rgba(168,198,74,0) 70%); }
+.glow-lime-35 { background: radial-gradient(circle, rgba(168,198,74,0.49) 0%, rgba(168,198,74,0) 70%); }
+.glow-lime-40 { background: radial-gradient(circle, rgba(168,198,74,0.56) 0%, rgba(168,198,74,0) 70%); }
+
+/* ---------- Performance guards ---------- */
+/* Anything that floats/moves must not carry a live backdrop blur (re-blurs every frame) */
+.animate-float, .animate-drift { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; will-change: transform; }
+.glass.animate-float, .glass-strong.animate-float { background-color: rgba(255,255,255,0.9); }
+
+/* Phones & tablets: swap live blur for solid frosted white – looks the same, scrolls far smoother */
+@media (max-width: 1024px), (pointer: coarse) {
+  .glass, .glass-strong, .glass-dark, [class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .glass { background-color: rgba(255,255,255,0.78); }
+  .glass-strong { background-color: rgba(255,255,255,0.9); }
+  .glass-dark { background-color: rgba(8,64,47,0.92); }
 }
 
 @media (prefers-reduced-motion: reduce) {

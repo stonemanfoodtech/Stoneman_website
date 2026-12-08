@@ -12,10 +12,14 @@ import Faq from './components/Faq'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import FloatingShapes from './components/FloatingShapes'
+import { useEffect } from 'react'
+import { initSmoothScroll } from './lib/smoothScroll'
 
 export default function App() {
+  useEffect(() => initSmoothScroll(), [])
+
   return (
-    <>
+    <div className="relative overflow-x-clip">
       <FloatingShapes />
       <Navbar />
       <main className="relative z-10">
@@ -32,6 +36,6 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-    </>
+    </div>
   )
 }

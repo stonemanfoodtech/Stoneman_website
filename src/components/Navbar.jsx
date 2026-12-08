@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X, Phone } from 'lucide-react'
 import { NAV, COMPANY } from '../data/content'
 import { FlipButton } from './ui'
+import { stopScroll, startScroll } from '../lib/smoothScroll'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -28,14 +29,17 @@ export default function Navbar() {
     return () => { window.removeEventListener('scroll', onScroll); io.disconnect() }
   }, [])
 
-  useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    open ? stopScroll() : startScroll()
+  }, [open])
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
       <nav aria-label="Main navigation"
         className={`mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 transition-all duration-500 sm:px-6 ${scrolled ? 'glass-strong py-2.5' : 'border border-transparent py-4'}`}>
         <Logo />
-        <ul className="hidden items-center gap-1 rounded-full border border-white/70 bg-white/40 p-1 backdrop-blur-xl lg:flex">
+        <ul className="hidden items-center gap-1 rounded-full border border-white/70 bg-white/50 p-1 lg:flex">
           {NAV.map((n) => (
             <li key={n.href}>
               <a href={n.href}

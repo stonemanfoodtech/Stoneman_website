@@ -11,7 +11,7 @@ export default function Quality() {
           {WHY.map((w, i) => (
             <Reveal key={w.title} delay={(i % 3) * 0.08} className="h-full">
               <div className="glass group relative h-full overflow-hidden rounded-3xl p-8 transition duration-500 hover:-translate-y-1 hover:bg-forest">
-                <span className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-lime/30 blur-2xl transition duration-500 group-hover:bg-lime/50" />
+                <span className="absolute -right-8 -top-8 h-28 w-28 rounded-full glow-lime-30 transition-transform duration-500 group-hover:scale-150" />
                 <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-white/80 text-leaf shadow-md transition duration-500 group-hover:bg-lime group-hover:text-forest-900">
                   <w.icon size={26} />
                 </span>

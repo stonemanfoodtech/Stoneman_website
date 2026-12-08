@@ -1,50 +1,45 @@
-import { useEffect, useRef } from 'react'
+/**
+ * Page background – PERFORMANCE NOTES
+ * • Scrolls with the page (absolute, not fixed), so glass cards never have to
+ *   re-blur a moving layer behind them.
+ * • Soft colour glows are radial-gradients – no CSS `filter: blur()` (very expensive).
+ * • Nothing here animates: a static background keeps scrolling at 60fps.
+ */
+const GLOWS = [
+  { top: '0%', left: '-10%', size: 700, color: 'rgba(76,175,125,0.28)' },
+  { top: '6%', left: '70%', size: 620, color: 'rgba(168,198,74,0.30)' },
+  { top: '22%', left: '-15%', size: 640, color: 'rgba(0,150,138,0.18)' },
+  { top: '34%', left: '65%', size: 600, color: 'rgba(118,247,227,0.30)' },
+  { top: '48%', left: '-10%', size: 620, color: 'rgba(168,198,74,0.22)' },
+  { top: '60%', left: '70%', size: 640, color: 'rgba(76,175,125,0.22)' },
+  { top: '74%', left: '5%', size: 600, color: 'rgba(118,247,227,0.25)' },
+  { top: '86%', left: '60%', size: 640, color: 'rgba(0,150,138,0.18)' },
+]
 
-const Leaf = ({ className, color }) => (
-  <svg className={className} viewBox="0 0 40 40" fill={color}><path d="M20 2C29 9 34 16 34 23a14 14 0 0 1-28 0C6 16 11 9 20 2z" /><path d="M20 10v28" stroke="white" strokeOpacity=".6" strokeWidth="1.5" /></svg>
-)
+const LEAVES = [
+  { top: '12%', left: '4%', size: 34, rot: -25, color: '#4CAF7D' },
+  { top: '20%', left: '94%', size: 26, rot: 30, color: '#A8C64A' },
+  { top: '38%', left: '3%', size: 30, rot: 15, color: '#00968A' },
+  { top: '52%', left: '95%', size: 24, rot: -40, color: '#A8C64A' },
+  { top: '66%', left: '2%', size: 28, rot: 20, color: '#4CAF7D' },
+  { top: '80%', left: '93%', size: 32, rot: -15, color: '#00968A' },
+]
 
-/** Fixed background: white light glows, brand-colour blobs, floating leaves and a cursor spotlight. */
 export default function FloatingShapes() {
-  const spot = useRef(null)
-
-  useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) return
-    let raf = 0
-    const move = (e) => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        if (spot.current) spot.current.style.transform = `translate(${e.clientX - 300}px, ${e.clientY - 300}px)`
-      })
-    }
-    window.addEventListener('pointermove', move, { passive: true })
-    return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
-  }, [])
-
   return (
-    <div aria-hidden="true" className="noise pointer-events-none fixed inset-0 z-0 overflow-hidden bg-gradient-to-b from-white via-mint-50 to-mint-100">
-      {/* brand blobs */}
-      <div className="absolute -left-40 -top-20 h-[34rem] w-[34rem] rounded-full bg-leaf/25 blur-[120px] animate-drift" />
-      <div className="absolute -right-40 top-1/4 h-[30rem] w-[30rem] rounded-full bg-lime/30 blur-[120px] animate-drift [animation-delay:-5s]" />
-      <div className="absolute bottom-[-10rem] left-1/4 h-[30rem] w-[30rem] rounded-full bg-teal/20 blur-[130px] animate-drift [animation-delay:-9s]" />
-      <div className="absolute right-1/4 top-[60%] h-72 w-72 rounded-full bg-aqua/40 blur-[110px] animate-drift [animation-delay:-3s]" />
-
-      {/* white light effect */}
-      <div className="absolute left-1/2 top-[-20%] h-[60rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0)_60%)]" />
-      <div className="absolute -left-1/4 top-0 h-[140%] w-1/2 rotate-[20deg] bg-gradient-to-r from-transparent via-white/60 to-transparent blur-2xl" />
-      <div className="absolute right-0 top-0 h-[140%] w-1/3 -rotate-[15deg] bg-gradient-to-r from-transparent via-white/50 to-transparent blur-2xl" />
-      <div ref={spot} className="absolute left-0 top-0 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0)_65%)] transition-transform duration-300 ease-out will-change-transform" />
-
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-gradient-to-b from-white via-mint-50 to-mint-100">
+      {GLOWS.map((g, i) => (
+        <div key={i} className="absolute rounded-full"
+          style={{ top: g.top, left: g.left, width: g.size, height: g.size, background: `radial-gradient(circle, ${g.color} 0%, transparent 68%)` }} />
+      ))}
+      {/* white light wash at the top */}
+      <div className="absolute left-1/2 top-[-400px] h-[1200px] w-[1200px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0)_60%)]" />
       <div className="absolute inset-0 grid-bg" />
-
-      {/* floating leaves & dots */}
-      <Leaf className="absolute left-[5%] top-[30%] h-9 w-9 rotate-[-25deg] opacity-60 animate-float" color="#4CAF7D" />
-      <Leaf className="absolute right-[6%] top-[14%] h-7 w-7 rotate-[30deg] opacity-60 animate-float [animation-delay:-2s]" color="#A8C64A" />
-      <Leaf className="absolute right-[12%] bottom-[14%] h-10 w-10 rotate-[15deg] opacity-50 animate-float [animation-delay:-4s]" color="#00968A" />
-      <Leaf className="absolute left-[40%] bottom-[8%] h-6 w-6 rotate-[-40deg] opacity-50 animate-float [animation-delay:-1s]" color="#A8C64A" />
-      <span className="absolute left-[18%] top-[70%] h-3 w-3 rounded-full bg-mango/70 animate-float [animation-delay:-3s]" />
-      <span className="absolute right-[28%] top-[8%] h-2.5 w-2.5 rounded-full bg-teal/70 animate-float [animation-delay:-5s]" />
-      <span className="absolute left-[55%] top-[45%] h-2 w-2 rounded-full bg-leaf/70 animate-float" />
+      {LEAVES.map((l, i) => (
+        <svg key={i} className="absolute opacity-50" style={{ top: l.top, left: l.left, width: l.size, height: l.size, transform: `rotate(${l.rot}deg)` }} viewBox="0 0 40 40" fill={l.color}>
+          <path d="M20 2C29 9 34 16 34 23a14 14 0 0 1-28 0C6 16 11 9 20 2z" />
+        </svg>
+      ))}
     </div>
   )
 }

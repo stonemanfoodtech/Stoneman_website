@@ -22,8 +22,8 @@ export default function Industries() {
 
         <Reveal className="mt-20">
           <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-forest via-forest-600 to-teal p-8 text-white shadow-lift sm:p-12 lg:p-16">
-            <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-lime/40 blur-3xl animate-drift" />
-            <div className="absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-aqua/30 blur-3xl animate-drift [animation-delay:-5s]" />
+            <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full glow-lime-40 animate-drift" />
+            <div className="absolute -bottom-20 left-1/4 h-56 w-56 rounded-full glow-aqua-30 animate-drift [animation-delay:-5s]" />
             <img src={`${BASE}logo-leaf.png`} alt="" aria-hidden="true" className="absolute -bottom-10 right-4 h-56 w-56 opacity-20 animate-float sm:h-72 sm:w-72" />
             <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
