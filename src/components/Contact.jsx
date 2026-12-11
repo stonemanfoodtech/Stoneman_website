@@ -17,25 +17,18 @@ import { COMPANY, SERVICE_OPTIONS } from "../data/content";
 
 import { FlipButton, Reveal, SectionHeading } from "./ui";
 
-// ======================================================
-// STONEMAN FOOD AND BEVERAGES
-// GOOGLE APPS SCRIPT API CONFIGURATION
-// ======================================================
-
-// Replace this URL with your deployed Apps Script URL.
+// =====================================================
+// GOOGLE APPS SCRIPT API
+// =====================================================
 
 const GAS_URL =
   "https://script.google.com/macros/s/AKfycbwNQfPMFOrLrr1LFEEjxlDiZ82DtI4g-7noWEbvb814zDMrlZHQd-k541yO-mrsEmfh/exec";
 
-// ======================================================
-// COMPANY CONFIGURATION
-// ======================================================
-
 const COMPANY_EMAIL = "stonemanfoodbeverages@gmail.com";
 
-// ======================================================
-// SERVICE DROPDOWN OPTIONS
-// ======================================================
+// =====================================================
+// SERVICE OPTIONS
+// =====================================================
 
 const defaultServices = [
   "White Labeling",
@@ -57,9 +50,9 @@ const services = configuredServices.length
   ? [...new Set(configuredServices)]
   : defaultServices;
 
-// ======================================================
+// =====================================================
 // INITIAL FORM STATE
-// ======================================================
+// =====================================================
 
 const initial = {
   name: "",
@@ -77,60 +70,52 @@ const initial = {
   website: "",
 };
 
-// ======================================================
-// FRONTEND FORM VALIDATION
-// ======================================================
+// =====================================================
+// FRONTEND VALIDATION
+// =====================================================
 
 function validate(form) {
   const errors = {};
-
-  // Full name validation
 
   if (form.name.trim().length < 2 || form.name.trim().length > 120) {
     errors.name = "Please enter your full name";
   }
 
-  // Email validation
-
   if (
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) ||
+    !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(form.email.trim()) ||
     form.email.length > 254
   ) {
     errors.email = "Enter a valid email address";
   }
 
-  // Phone number validation
-
   if (form.phone.trim() && !/^[+\d][\d\s-]{7,15}$/.test(form.phone.trim())) {
     errors.phone = "Enter a valid phone number";
   }
-
-  // Company validation
 
   if (form.company.length > 200) {
     errors.company = "Company name is too long";
   }
 
-  // Service validation
-
   if (!services.includes(form.service)) {
     errors.service = "Please select a service";
   }
 
-  // Requirement validation
-
-  if (form.message.trim().length < 10) {
-    errors.message = "Tell us a little more (min 10 characters)";
-  } else if (form.message.length > 3000) {
-    errors.message = "Requirement cannot exceed 3000 characters";
+  if (form.message.trim().length < 10 || form.message.length > 3000) {
+    errors.message = "Enter a requirement of 10 to 3000 characters";
   }
 
   return errors;
 }
 
-// ======================================================
-// VERIFY LEAD SUBMISSION
-// ======================================================
+// =====================================================
+// DELAY FUNCTION
+// =====================================================
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// =====================================================
+// JSONP VERIFICATION FALLBACK
+// =====================================================
 
 function getLeadStatus(requestId) {
   return new Promise((resolve) => {
@@ -138,9 +123,8 @@ function getLeadStatus(requestId) {
 
     const script = document.createElement("script");
 
-    let timeout;
-
     let completed = false;
+    let timeout;
 
     const finish = (status) => {
       if (completed) return;
@@ -170,36 +154,99 @@ function getLeadStatus(requestId) {
 
     url.searchParams.set("callback", callback);
 
+    url.searchParams.set("_t", Date.now().toString());
+
     script.src = url.toString();
 
     script.async = true;
 
     timeout = setTimeout(() => {
       finish("unknown");
-    }, 6000);
+    }, 5000);
 
     document.head.appendChild(script);
   });
 }
 
-// ======================================================
-// GOOGLE APPS SCRIPT POST API INTEGRATION
-// ======================================================
+// =====================================================
+// VERIFY LEAD USING GET REQUEST
+// =====================================================
+
+async function verifyLead(requestId) {
+  const controller = new AbortController();
+
+  const timeout = setTimeout(() => controller.abort(), 6000);
+
+  try {
+    const url = new URL(GAS_URL);
+
+    url.searchParams.set("requestId", requestId);
+
+    url.searchParams.set("_t", Date.now().toString());
+
+    const response = await fetch(url.toString(), {
+      method: "GET",
+
+      mode: "cors",
+
+      credentials: "omit",
+
+      redirect: "follow",
+
+      cache: "no-store",
+
+      signal: controller.signal,
+    });
+
+    if (response.ok) {
+      const result = await response.json();
+
+      if (result.status === "saved" || result.status === "error") {
+        return result.status;
+      }
+    }
+  } catch (error) {
+    console.warn("GET verification unavailable:", error.message);
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  // Fall back to JSONP status verification.
+
+  return await getLeadStatus(requestId);
+}
+
+// =====================================================
+// GOOGLE APPS SCRIPT POST API
+// =====================================================
 
 async function submitLead(payload, requestId) {
   const controller = new AbortController();
 
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 25000);
+  }, 30000);
+
+  let backendError = false;
 
   try {
-    await fetch(GAS_URL, {
+    // Use text/plain to avoid unnecessary
+    // browser CORS preflight requests.
+
+    const response = await fetch(GAS_URL, {
       method: "POST",
 
-      mode: "no-cors",
+      mode: "cors",
 
-      body: new URLSearchParams({
+      credentials: "omit",
+
+      redirect: "follow",
+
+      headers: {
+        "Content-Type": "text/plain;charset=UTF-8",
+      },
+
+      body: JSON.stringify({
         ...payload,
 
         requestId,
@@ -207,39 +254,66 @@ async function submitLead(payload, requestId) {
 
       signal: controller.signal,
     });
+
+    console.log("Stoneman API HTTP Status:", response.status);
+
+    if (response.status === 403) {
+      console.error("Google Apps Script returned 403 Forbidden.");
+
+      backendError = true;
+    }
+
+    if (response.ok) {
+      const result = await response.json();
+
+      console.log("Stoneman API success:", result.success);
+
+      if (result.success === true) {
+        return "saved";
+      }
+
+      if (result.success === false) {
+        console.error("Backend response:", result.message);
+
+        backendError = true;
+      }
+    }
   } catch (error) {
-    console.warn("Submission response unavailable.", error);
+    // A browser CORS error does not prove
+    // that the server failed to save the lead.
+
+    console.warn("POST response unavailable:", error.message);
   } finally {
     clearTimeout(timeout);
   }
 
-  // A no-cors response cannot confirm success.
-  // Verify that the lead exists in Google Sheets.
+  // Verify actual lead storage.
+  // Do not send another POST automatically.
 
   for (let attempt = 0; attempt < 4; attempt++) {
-    const result = await getLeadStatus(requestId);
+    const status = await verifyLead(requestId);
 
-    if (result === "saved") {
+    console.log("Lead verification:", attempt + 1, status);
+
+    if (status === "saved") {
       return "saved";
     }
 
-    if (result === "error") {
+    if (status === "error") {
       return "error";
     }
 
     if (attempt < 3) {
-      await new Promise((resolve) => {
-        setTimeout(resolve, 1200);
-      });
+      await delay(1500);
     }
   }
 
-  return "unknown";
+  return backendError ? "error" : "unknown";
 }
 
-// ======================================================
+// =====================================================
 // CONTACT COMPONENT
-// ======================================================
+// =====================================================
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -252,15 +326,15 @@ export default function Contact() {
 
   const [leadId, setLeadId] = useState("");
 
-  const submissionRef = useRef(null);
-
   const sendingRef = useRef(false);
+
+  const submissionRef = useRef(null);
 
   const isSending = status === "sending";
 
-  // ====================================================
-  // HANDLE INPUT CHANGES
-  // ====================================================
+  // ===================================================
+  // HANDLE INPUT CHANGE
+  // ===================================================
 
   const set = (key) => (e) => {
     const value = e.target.value;
@@ -277,43 +351,25 @@ export default function Contact() {
       [key]: undefined,
     }));
 
-    if (
-      status === "success" ||
-      status === "error" ||
-      status === "unconfirmed"
-    ) {
+    if (!sendingRef.current) {
       setStatus("idle");
     }
   };
 
-  // ====================================================
-  // HANDLE FORM SUBMISSION
-  // ====================================================
+  // ===================================================
+  // FORM SUBMISSION
+  // ===================================================
 
   const onSubmit = async (e) => {
     e.preventDefault();
 
-    // Prevent multiple simultaneous submissions
-
     if (sendingRef.current) return;
-
-    // Validate all fields
 
     const validationErrors = validate(form);
 
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length) {
-      return;
-    }
-
-    // Check Apps Script API configuration
-
-    if (!GAS_URL || GAS_URL.includes("YOUR_DEPLOYMENT_ID")) {
-      console.error("Google Apps Script URL is not configured.");
-
-      setStatus("error");
-
       return;
     }
 
@@ -324,8 +380,6 @@ export default function Contact() {
     setLeadId("");
 
     try {
-      // Prepare form data
-
       const payload = {
         name: form.name.trim(),
 
@@ -346,8 +400,8 @@ export default function Contact() {
 
       const fingerprint = JSON.stringify(payload);
 
-      // Generate unique request ID
-      // Reuse it when retrying the same enquiry
+      // Reuse request ID when retrying
+      // exactly the same enquiry.
 
       if (
         !submissionRef.current ||
@@ -362,15 +416,11 @@ export default function Contact() {
 
       const requestId = submissionRef.current.requestId;
 
-      // Submit enquiry to Google Apps Script
-
       const result = await submitLead(
         payload,
 
         requestId,
       );
-
-      // Handle successful submission
 
       if (result === "saved") {
         setLeadId("STN-" + requestId);
@@ -390,11 +440,7 @@ export default function Contact() {
         setStatus("unconfirmed");
       }
     } catch (error) {
-      console.error(
-        "Contact form submission failed:",
-
-        error,
-      );
+      console.error("Contact form error:", error);
 
       setStatus("unconfirmed");
     } finally {
@@ -402,9 +448,9 @@ export default function Contact() {
     }
   };
 
-  // ====================================================
-  // REUSABLE INPUT FIELD
-  // ====================================================
+  // ===================================================
+  // REUSABLE INPUT
+  // ===================================================
 
   const field = (key, label, props = {}) => (
     <div>
@@ -432,17 +478,13 @@ export default function Contact() {
     </div>
   );
 
-  // ====================================================
+  // ===================================================
   // CONTACT SECTION UI
-  // ====================================================
+  // ===================================================
 
   return (
     <section id="contact" className="relative py-24 md:py-32">
       <div className="container-x">
-        {/* ========================================= */}
-        {/* SECTION HEADING                           */}
-        {/* ========================================= */}
-
         <SectionHeading
           eyebrow="Contact us"
           title={
@@ -456,7 +498,7 @@ export default function Contact() {
 
         <div className="grid gap-8 lg:grid-cols-5">
           {/* ======================================= */}
-          {/* LEFT SIDE - CONTACT INFORMATION         */}
+          {/* CONTACT INFORMATION                     */}
           {/* ======================================= */}
 
           <Reveal className="space-y-4 lg:col-span-2">
@@ -516,9 +558,7 @@ export default function Contact() {
               </a>
             ))}
 
-            {/* ===================================== */}
-            {/* GOOGLE MAP                            */}
-            {/* ===================================== */}
+            {/* GOOGLE MAP */}
 
             <div className="glass overflow-hidden rounded-2xl p-1.5">
               <iframe
@@ -534,7 +574,7 @@ export default function Contact() {
           </Reveal>
 
           {/* ======================================= */}
-          {/* RIGHT SIDE - WEBSITE ENQUIRY FORM       */}
+          {/* CONTACT FORM                            */}
           {/* ======================================= */}
 
           <Reveal delay={0.1} className="lg:col-span-3">
@@ -543,7 +583,7 @@ export default function Contact() {
               noValidate
               className="glass-strong relative rounded-3xl p-6 sm:p-8"
             >
-              {/* Hidden anti-spam honeypot */}
+              {/* Hidden honeypot for basic spam protection */}
 
               <input
                 type="text"
@@ -557,88 +597,56 @@ export default function Contact() {
               />
 
               <div className="grid gap-5 sm:grid-cols-2">
-                {/* ================================= */}
-                {/* FULL NAME                         */}
-                {/* ================================= */}
+                {/* FULL NAME */}
 
-                {field(
-                  "name",
+                {field("name", "Full name *", {
+                  placeholder: "Your name",
 
-                  "Full name *",
+                  autoComplete: "name",
 
-                  {
-                    placeholder: "Your name",
+                  maxLength: 120,
 
-                    autoComplete: "name",
+                  required: true,
+                })}
 
-                    maxLength: 120,
+                {/* EMAIL */}
 
-                    required: true,
-                  },
-                )}
+                {field("email", "Email *", {
+                  type: "email",
 
-                {/* ================================= */}
-                {/* EMAIL ADDRESS                     */}
-                {/* ================================= */}
+                  placeholder: "you@company.com",
 
-                {field(
-                  "email",
+                  autoComplete: "email",
 
-                  "Email *",
+                  maxLength: 254,
 
-                  {
-                    type: "email",
+                  required: true,
+                })}
 
-                    placeholder: "you@company.com",
+                {/* PHONE */}
 
-                    autoComplete: "email",
+                {field("phone", "Phone", {
+                  type: "tel",
 
-                    maxLength: 254,
+                  placeholder: "+91 98xxxxxxx",
 
-                    required: true,
-                  },
-                )}
+                  autoComplete: "tel",
 
-                {/* ================================= */}
-                {/* PHONE NUMBER                      */}
-                {/* ================================= */}
+                  maxLength: 16,
+                })}
 
-                {field(
-                  "phone",
+                {/* COMPANY */}
 
-                  "Phone",
+                {field("company", "Company / Brand", {
+                  placeholder: "Company name",
 
-                  {
-                    type: "tel",
+                  autoComplete: "organization",
 
-                    placeholder: "+91 98xxxxxxx",
-
-                    autoComplete: "tel",
-
-                    maxLength: 16,
-                  },
-                )}
+                  maxLength: 200,
+                })}
 
                 {/* ================================= */}
-                {/* COMPANY / BRAND                   */}
-                {/* ================================= */}
-
-                {field(
-                  "company",
-
-                  "Company / Brand",
-
-                  {
-                    placeholder: "Company name",
-
-                    autoComplete: "organization",
-
-                    maxLength: 200,
-                  },
-                )}
-
-                {/* ================================= */}
-                {/* SERVICE SELECT DROPDOWN           */}
+                {/* SERVICE DROPDOWN                  */}
                 {/* ================================= */}
 
                 <div className="sm:col-span-2">
@@ -669,12 +677,9 @@ export default function Contact() {
                         paddingRight: "48px",
                       }}
                     >
-                      {/* Default placeholder */}
-
                       <option
                         value=""
                         disabled
-                        className="bg-white text-slate-500"
                         style={{
                           color: "#64748b",
 
@@ -684,17 +689,14 @@ export default function Contact() {
                         Select your required service
                       </option>
 
-                      {/* Available service options */}
-
                       {services.map((option) => (
                         <option
                           key={option}
                           value={option}
-                          className="bg-white text-forest-800"
                           style={{
-                            color: "#174D36",
-
                             backgroundColor: "#ffffff",
+
+                            color: "#174D36",
                           }}
                         >
                           {option}
@@ -702,11 +704,8 @@ export default function Contact() {
                       ))}
                     </select>
 
-                    {/* Custom dropdown arrow */}
-
                     <ChevronDown
                       size={20}
-                      strokeWidth={2}
                       className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-forest-800"
                     />
                   </div>
@@ -719,7 +718,7 @@ export default function Contact() {
                 </div>
 
                 {/* ================================= */}
-                {/* CUSTOMER REQUIREMENT              */}
+                {/* REQUIREMENT                       */}
                 {/* ================================= */}
 
                 <div className="sm:col-span-2">
@@ -770,11 +769,11 @@ export default function Contact() {
               </FlipButton>
 
               {/* =================================== */}
-              {/* STATUS MESSAGES                     */}
+              {/* RESPONSE MESSAGES                   */}
               {/* =================================== */}
 
               <AnimatePresence>
-                {/* LOADING MESSAGE */}
+                {/* LOADING */}
 
                 {status === "sending" && (
                   <motion.div
@@ -786,11 +785,11 @@ export default function Contact() {
                   >
                     <Loader2 size={20} className="shrink-0 animate-spin" />
 
-                    <p>Submitting your enquiry...</p>
+                    <p>Submitting your enquiry…</p>
                   </motion.div>
                 )}
 
-                {/* SUCCESS MESSAGE */}
+                {/* SUCCESS */}
 
                 {status === "success" && (
                   <motion.div
@@ -807,7 +806,7 @@ export default function Contact() {
                         Enquiry submitted successfully!
                       </p>
 
-                      <p className="mt-1 leading-relaxed">
+                      <p className="mt-1">
                         Thank you for contacting Stoneman Food and Beverages.
                         Our team will get back to you shortly.
                       </p>
@@ -819,7 +818,7 @@ export default function Contact() {
                   </motion.div>
                 )}
 
-                {/* ERROR MESSAGE */}
+                {/* ERROR */}
 
                 {status === "error" && (
                   <motion.div
@@ -850,7 +849,7 @@ export default function Contact() {
                   </motion.div>
                 )}
 
-                {/* UNCONFIRMED SUBMISSION MESSAGE */}
+                {/* UNCONFIRMED */}
 
                 {status === "unconfirmed" && (
                   <motion.div
@@ -858,9 +857,9 @@ export default function Contact() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     role="alert"
-                    className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+                    className="mt-5 flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800"
                   >
-                    <AlertCircle size={20} className="mt-0.5 shrink-0" />
+                    <AlertCircle size={20} className="shrink-0" />
 
                     <div>
                       <p className="font-bold">
@@ -868,15 +867,13 @@ export default function Contact() {
                       </p>
 
                       <p className="mt-1">
-                        Your enquiry may have been received. Please retry using
-                        the same details or contact our team directly.
+                        Please retry using the same details or contact our team
+                        directly.
                       </p>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              {/* CONTACT FORM FOOTER */}
 
               <p className="mt-5 text-xs leading-relaxed text-slate-500">
                 By submitting this form, you agree to be contacted by Stoneman
